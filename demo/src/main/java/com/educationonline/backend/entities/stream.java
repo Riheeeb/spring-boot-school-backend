@@ -18,12 +18,13 @@ import jakarta.persistence.*;
 @AllArgsConstructor
  
 public class stream {
-    public static final stream TECH_MATH = null;
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_stream;
+    @Column(name ="id", nullable = false)
+    private Long id;
     @Column(name ="name", nullable = false, length = 100 )
-    private String name_stream;
+    private String namestream;
     
     
      @Enumerated(EnumType.STRING)
@@ -63,45 +64,15 @@ public class stream {
     }
     
 
-    @ManyToMany
-    @JoinTable(
-        name = "stream_sbstream",
-        joinColumns = @JoinColumn(name="id_stream"),
-        inverseJoinColumns = @JoinColumn(name = "idsub_stream")
-     )
+    @OneToMany(mappedBy = "stream")
+    private List<students> students = new ArrayList<> ();
+
+
+    @OneToMany(mappedBy = "stream")
       //list of substreams that have relation with specific stream
-     private List<substream> substreams;
-
-     public long getIdStream(){
-        return id_stream;
-     }
-    public void setIdStream(long id_stream){
-        this.id_stream = id_stream ;
-    }
-    public String getNameStream(){
-        return name_stream;
-    }
-     public void setStreamYear(streamYear streamYear) {
-        this.streamYear = streamYear;
-    }
-    public List<substream> getSubstreams() {
-        return substreams;
-    }
-    public void setSubstreams(List<substream> substreams) {
-        this.substreams = substreams;
-    }
-     public void setNameStream (String name_stream){
-        this.name_stream = name_stream;
-     }
-
-
-
-     @OneToMany(mappedBy = "stream")
-     private List<students> students= new ArrayList<> ();
+     private List<substream> substreams = new ArrayList<>();
 
     
-
-
     
      
     }

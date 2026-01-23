@@ -24,8 +24,15 @@ public class ErrorResponse {
     public String getMessage() {
         return message;
     }
+
+    public void setmessage(String message) {
+        this.message = message;
+    }
     public String getError() {
         return error;
+    }
+    public void setError(String error) {
+        this.error = error;
     }
     public List<String> getErrors() {
         return errors;

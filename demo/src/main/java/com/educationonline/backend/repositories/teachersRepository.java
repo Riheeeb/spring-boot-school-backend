@@ -10,5 +10,5 @@ import com.educationonline.backend.entities.teachers;
 @Repository
 public interface teachersRepository extends JpaRepository<teachers, Long> {
 
-    teachers findByUserTID(Long userId);
+    teachers findByUserTId(Long id);
 }

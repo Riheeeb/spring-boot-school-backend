@@ -1,30 +1,48 @@
 package com.educationonline.backend.dtos;
 
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class StudentRegisterRequest {
 
+    @NotBlank(message = "Name is required")
     private String name;
+
+    @NotBlank(message = "Email is required")
+    @Email(message = "Invalid email format")
     private String email;
+
+    @NotBlank(message = "Password is required")
+    @Size(min = 6, message = "Password must be at least 6 characters long")
     private String password;
+    @NotBlank(message = "Confirm Password is required")
     private String confirmPassword;
+    @NotBlank(message = "Account type is required")
     private String accountType;
-    private String studentYear;
+    
+    @NotBlank(message = "Student level is required")
     private String studentLevel;
-    private String stream;
-    private String substream;
+    @NotBlank(message = "Student year is required")
+    private String studentYear;
+    private Long streamId;
+    private Long substreamId;
 
     public StudentRegisterRequest() {
     }
     public StudentRegisterRequest(String name, String email, String password, String confirmPassword,
-            String accountType, String studentYear, String studentLevel, String stream, String substream) {
+            String accountType,String studentLevel ,String studentYear, Long streamId, Long substreamId) {
         this.name = name;
         this.email = email;
         this.password = password;
         this.confirmPassword = confirmPassword;
         this.accountType = accountType;
-        this.studentYear = studentYear;
+        
         this.studentLevel = studentLevel;
-        this.stream = stream;
-        this.substream = substream;
+        this.studentYear = studentYear;
+        this.streamId = streamId;
+        this.substreamId = substreamId;
     }
     public String getName() {
         return name;
@@ -68,17 +86,17 @@ public class StudentRegisterRequest {
     public void setStudentLevel(String studentLevel) {
         this.studentLevel = studentLevel;
     }
-    public String getStream() {
-        return stream;
+    public Long getStreamId() {
+        return streamId;
     }
-    public void setStream(String stream) {
-        this.stream = stream;
+    public void setStreamId(Long streamId) {
+        this.streamId = streamId;
     }
-    public String getSubstream() {
-        return substream;
+    public Long getSubstreamId() {
+        return substreamId;
     }
-    public void setSubstream(String substream) {
-        this.substream = substream;
+    public void setSubstreamId(Long substreamId) {
+        this.substreamId = substreamId;
     }
 
     

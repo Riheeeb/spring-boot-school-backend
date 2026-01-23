@@ -14,7 +14,8 @@ public class teachers {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_teacher;
+    @Column(name ="id", nullable = false)
+    private Long id;
     @Column(name ="name", nullable = false, length = 100 )
     private String name;
     @Column(name ="email", nullable = false, length = 100, unique = true )
@@ -23,12 +24,12 @@ public class teachers {
     private String password;
 
     //MANY teachers one subject
-    @ManyToOne
-    @JoinColumn(name = "idSubject") //just one subject
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_subject", nullable = false) //just one subject
     private subjects subject;
-    
+
     @OneToOne
-    @JoinColumn(name = "idUser")
-    private users userT;
+    @JoinColumn(name = "id_user" , nullable = false)
+    private users userT; // this is ownership side
 
 }

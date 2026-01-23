@@ -20,20 +20,22 @@ public class substream {
 
      @Id
      @GeneratedValue(strategy = GenerationType.IDENTITY)
+     @Column(name = "id", nullable = false)
      private long id ;
      
      @Column(name = "name_sub_stream",nullable = false , length = 45 )
-     private String name_subStream;
+     private String namesubstream;
 
      //join FK from stream table(MANY TO MANY RELATION)
-     @ManyToMany(mappedBy = "substreams")
-     private List<stream> streams = new ArrayList<> ();
+     @ManyToOne(optional = false)
+       @JoinColumn(name = "id_stream", nullable = false)
+     private stream stream;
 
      @OneToMany(mappedBy = "substream")
      private List<students> students = new ArrayList<> ();
 
      public String getNameSubstream() {
-        return name_subStream;
+        return namesubstream;
      }
 
     

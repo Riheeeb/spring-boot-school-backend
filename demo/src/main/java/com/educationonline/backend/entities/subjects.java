@@ -16,13 +16,17 @@ import jakarta.persistence.*;
 public class subjects {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_subject;
-    @Column(name ="name", nullable = false, length = 100 )
-    private String name_subject;
+    @Column(name ="id", nullable = false)
+    private Long id;
+    @Column( nullable = false, length = 100 , unique = true )
+    private String namesubject;
 
     @OneToMany(mappedBy = "subject")
     private List<teachers> teachers = new ArrayList<> ();
 
+    public String getNameSubject() {
+        return namesubject;
+    }
     
 
 }

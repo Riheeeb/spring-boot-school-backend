@@ -17,16 +17,15 @@ import jakarta.persistence.*;
 public class students {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_student;
-    @Column(name ="student_level", nullable = false, length = 100 )
-    private String name;
+    @Column(name ="id", nullable = false)
+    private Long id;
     @Column(name ="email", nullable = false, length = 100, unique = true )
     private String email;
     @Column(name ="password", nullable = false, length = 255 )
     private String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(name ="studentLevel", nullable = false )
+    @Column(name ="student_Level", nullable = false )
     private studentLevel studentLevel;
 
     public enum studentLevel {
@@ -35,7 +34,7 @@ public class students {
         }
 
         @Enumerated(EnumType.STRING)
-        @Column(name ="year_m", nullable = false )
+        @Column(name ="year_m" )
         private yearMiddleSchool yearMiddleSchool;
 
     public enum yearMiddleSchool {
@@ -68,7 +67,7 @@ public class students {
 
         }
          @Enumerated(EnumType.STRING)
-        @Column(name ="year_s", nullable = false )
+        @Column(name ="year_s" )
         private yearHighSchool yearHighSchool;
 
     public enum yearHighSchool {
@@ -102,18 +101,18 @@ public class students {
 
         }
 
-        @ManyToOne
-        @JoinColumn(name = "idStream")
+        @ManyToOne(optional = false)
+        @JoinColumn(name = "id_stream", nullable = false)
         private stream stream;
 
-        
+
 
         @ManyToOne
-        @JoinColumn(name = "idSubStream")
+        @JoinColumn(name = "id_sub_stream")
         private substream substream;
 
         @OneToOne
-        @JoinColumn(name = "id_user_stud")
+        @JoinColumn(name = "id_user_stud" , nullable = false)
         private users userS;
 
 }

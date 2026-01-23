@@ -15,7 +15,8 @@ public class users {
   
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_user;
+    @Column(name ="id", nullable = false)
+    private Long id;
     @Column(name ="name", nullable = false, length = 100 )
     private String name;
     @Column(name ="email", nullable = false, length = 100, unique = true )
