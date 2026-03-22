@@ -1,6 +1,7 @@
 package com.educationonline.backend.dtos;
 
 
+
 public class LoginResponse {
  
     private String token;
@@ -71,10 +72,10 @@ public class LoginResponse {
 
     public static class studentInfo {
         private String studentLevel;
-        private String yearMiddleSchool;
-        private String yearHighSchool;
+        private String year;
         private String stream;
         private String substream;
+        private boolean isTechMath;
 
         public studentInfo() {
         }
@@ -83,18 +84,27 @@ public class LoginResponse {
             this.studentLevel = studentLevel;
          }
 
-          public studentInfo(String studentLevel, String  yearMiddleSchool, String yearHighSchool) {
-            this.studentLevel = studentLevel;
-            this.yearMiddleSchool = yearMiddleSchool;
-                this.yearHighSchool = yearHighSchool; }
+          public studentInfo(String studentLevel, String year) {
+             this.studentLevel = studentLevel;
+             this.year = year;
+            
+            }
 
 
-        public studentInfo(String studentLevel, String  yearMiddleSchool, String yearHighSchool, String stream, String substream) {
+        public studentInfo(String studentLevel, String year, String stream, String substream, boolean isTechMath) {
             this.studentLevel = studentLevel;
-            this.yearMiddleSchool = yearMiddleSchool;
-            this.yearHighSchool = yearHighSchool;
+            this.year = year;
             this.stream = stream;
             this.substream = substream;
+            this.isTechMath = isTechMath;
+        }
+
+        public boolean isTechMath() {
+            return isTechMath;
+        }
+
+        public void setIsTechMath(boolean techMath) {
+            isTechMath = techMath;
         }
 
         public String getStudentLevel() {
@@ -105,20 +115,11 @@ public class LoginResponse {
             this.studentLevel = studentLevel;
         }
 
-        public String getYearMiddleSchool() {
-            return yearMiddleSchool;
+        public String getYear() {
+            return year;
         }
-
-        public void setYearMiddleSchool(String yearMiddleSchool) {
-            this.yearMiddleSchool = yearMiddleSchool;
-        }
-
-        public String getYearHighSchool() {
-            return yearHighSchool;
-        }
-
-        public void setYearHighSchool(String yearHighSchool) {
-            this.yearHighSchool = yearHighSchool;
+        public void setYear(String year) {
+            this.year = year;
         }
 
         public String getStream() {
@@ -136,6 +137,8 @@ public class LoginResponse {
         public void setSubstream(String substream) {
             this.substream = substream;
         }
+
+
 
         
     }

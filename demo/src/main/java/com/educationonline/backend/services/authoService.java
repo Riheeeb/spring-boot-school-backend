@@ -1,14 +1,14 @@
 package com.educationonline.backend.services;
 
-
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.educationonline.backend.entities.*;
-import com.educationonline.backend.entities.students.studentLevel;
-import com.educationonline.backend.entities.users.AccountType;
 import com.educationonline.backend.repositories.*;
+
+import jakarta.transaction.Transactional;
+
+import com.educationonline.backend.dtos.AuthResponse;
+import com.educationonline.backend.dtos.LoginRequest;
 import com.educationonline.backend.dtos.LoginResponse;
 import com.educationonline.backend.dtos.StudentRegisterRequest;
 import com.educationonline.backend.dtos.TeacherRegisterRequest;
@@ -20,148 +20,174 @@ import com.educationonline.backend.dtos.TeacherRegisterRequest;
 @Service
 public class authoService {
 
-    @Autowired
     private final usersRepository userRepo;
-    @Autowired
     private final studentRepository studentRepo;
-    @Autowired
     private final teachersRepository teacherRepo;
-    @Autowired
     private final sbjectsRepository subjectRepo;
-    @Autowired
-    private final streamRepository streamRepo;
-    @Autowired
+    private final StreamRepository streamRepo;
     private final substreamRepository substreamRepo;
+   
+    private final yearRepo yearsRepository;
+    private BCryptPasswordEncoder passwordEncoder ;
 
     private final JwtService  jwtService;
     
 
 
 
-    public authoService(usersRepository userRepo,studentRepository studentRepo , teachersRepository teacherRepo, sbjectsRepository subjectRepo, substreamRepository substreamRepo, streamRepository streamRepo,JwtService jwtService) {
+    public authoService(usersRepository userRepo,studentRepository studentRepo , teachersRepository teacherRepo, sbjectsRepository subjectRepo, 
+        substreamRepository substreamRepo, StreamRepository streamRepo,  yearRepo yearsRepository,
+         BCryptPasswordEncoder passwordEncoder,JwtService jwtService ) {
         this.userRepo = userRepo;
         this.studentRepo = studentRepo;
         this.teacherRepo = teacherRepo;
         this.subjectRepo = subjectRepo;
         this.streamRepo = streamRepo;
         this.substreamRepo = substreamRepo;
-
+      
+        this.yearsRepository = yearsRepository;
+        this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
 
     }
     // register new student
-    public void addNewStudent(StudentRegisterRequest student){
+
+    @Transactional
+    public AuthResponse addNewStudent(StudentRegisterRequest student){
         if(userRepo.existsByEmail(student.getEmail())){
-            throw new IllegalStateException("email already exists");
+            throw new IllegalArgumentException("email already exists");
         }
         
-        //Hashed password
-
        
-        final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        String hashedPassword = passwordEncoder.encode(student.getPassword());
 
-        users user = new users();
+        users user = new users(); // new user to put the info of student that comes from the request
         user.setName(student.getName());
         user.setEmail(student.getEmail());
-        user.setPassword(hashedPassword);
-        user.setAccountType(users.AccountType.STUDENT);
+        user.setPassword(passwordEncoder.encode(student.getPassword()));
+        user.setAccountType(AccountType.STUDENT);
         users save_user = userRepo.save(user);
 
-        //save_student have the info that will be saved in DB
+        // creation of student profile
+       
+        Years year = yearsRepository.findById(student.getYearId())
+            .orElseThrow(() -> new IllegalArgumentException("Year not found "));
+
+          //save_student have the info that will be saved in DB (means that user is student and have the same id of user)
         students save_student = new students();
         save_student.setUserS(save_user);
-        save_student.setStudentLevel(studentLevel.valueOf(student.getStudentLevel()));
-        if (save_student.getStudentLevel() == studentLevel.MIDDLE_SCHOOL) {
-            save_student.setYearMiddleSchool(students.yearMiddleSchool.fromValue(student.getStudentYear()));
-            save_student.setYearHighSchool(null);
-            save_student.setStream(null);
-            save_student.setSubstream(null);
-        }else {
-            save_student.setYearHighSchool(students.yearHighSchool.fromValue(student.getStudentYear()));
-            save_student.setYearMiddleSchool(null);
-        
-            stream stream = streamRepo.findById(student.getStreamId())
-            .orElseThrow(() -> new RuntimeException("Stream not found"));
-        save_student.setStream(stream);
-
-        // substream will be set to null if the student is'not in tech-math stream
-       
-        if (student.getStreamId() != null && student.getSubstreamId() != null ){
-            substream substream = substreamRepo.findById(student.getSubstreamId()).orElseThrow(() -> new IllegalStateException("Substream not found"));
-            if (!substream.getStream().getNamestream().equalsIgnoreCase("tech-math")) {
-                throw new IllegalStateException("Substream can only be assigned for Tech-Math stream");
-            }
-
-            save_student.setSubstream(substream);
+        Years.yearValue studentYear = year.getYear();
+if (studentYear.isMiddleSchool()) {
+            save_student.setStudentLevel(StudentLevel.MIDDLE_SCHOOL);
+            Streams stream = streamRepo.findByStreamTypeIsNullAndYearId(year.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Stream not found for middle school year"));
+             save_student.setStreams(stream);
+             save_student.setSubstream(null);
+           // else is high school  
         } else {
-            save_student.setSubstream(null);
-        
+            save_student.setStudentLevel(StudentLevel.HIGH_SCHOOL);
 
+            if (student.getStreamTypeId() != null) {
+                 Streams stream = streamRepo.findByStreamTypeIdAndYearId(student.getStreamTypeId(), year.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Stream not found ")); 
+                 save_student.setStreams(stream);
 
+                 if (student.getSubstreamId() != null) {
+                substream substream = substreamRepo.findById(student.getSubstreamId())
+                    .orElseThrow(() -> new IllegalArgumentException("Substream not found"));
+ 
+                    if (substream.getStreams() == null) {
+                        throw new IllegalArgumentException("This substream is not associated with any stream");
+                    }
+
+                    // Check if the substream belongs to the selected stream
+                    if (!substream.getStreams().getId().equals(stream.getId()) ) {
+                        throw new IllegalArgumentException("Substream does not belong to the selected stream");
+                    }else{
+                    
+                        String streamName = substream.getStreams().getStreamType().getNamestream();
+                        if (streamName == null) {
+                            throw new IllegalArgumentException("The stream type associated with this substream does not have a name");
+                        }
+
+                       
+
+                        if (streamName.equalsIgnoreCase("Technique-mathe")) {
+                            save_student.setSubstream(substream);
+                        }else {
+                            throw new IllegalArgumentException("Substream can only be assigned for Tech-Math stream");
+                        }
+                    }
+                    
+                } 
+            else {
+                save_student.setSubstream(null);
+            }
+                 // dont save YEAR and STREAM_TYPE in student table because they are in stream table  
+            }else{
+          throw new IllegalArgumentException("Stream type is required for high school students");
+
+            }
         }
+      
         
-    }
-    studentRepo.save(save_student);
+            studentRepo.save(save_student);
+       
+        
+
+        return new AuthResponse(user.getId(),user.getEmail(), user.getName(), user.getAccountType());
     }
 
     // register new teacher
-    public void addNewTeacher(TeacherRegisterRequest teacher){
+
+    @Transactional
+    public AuthResponse addNewTeacher(TeacherRegisterRequest teacher){
         if(userRepo.existsByEmail(teacher.getEmail())){
             throw new IllegalStateException("email already exists");
         }
-        
-        //Hashed password
-        final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        String hashedPassword = passwordEncoder.encode(teacher.getPassword());
-
         users user = new users();
         user.setName(teacher.getName());
         user.setEmail(teacher.getEmail());
-        user.setPassword(hashedPassword);
-        user.setAccountType(users.AccountType.TEACHER);
+        user.setPassword(passwordEncoder.encode(teacher.getPassword()));
+        user.setAccountType(AccountType.TEACHER);
 
         users save_user = userRepo.save(user);
-         subjects subject = subjectRepo.findById(teacher.getTeacherSubjectId())
-        .orElseThrow(() -> new RuntimeException("Subject not found"));
+
+        
+        if (teacher.getTeacherSubjectId() == null) {
+            throw new IllegalStateException("Teacher subject is required");
+        }
+
+        subjects subject = subjectRepo.findByName(teacher.getTeacherSubjectId())
+            .orElseThrow(() -> new IllegalStateException("Subject not found"));
 
         teachers save_teacher = new teachers();
         save_teacher.setUserT(save_user);
         save_teacher.setSubject(subject);
-
-        
-
-       
-        
-        
-        
-        
-
-        
-        
-
         teacherRepo.save(save_teacher); 
+
+        return new AuthResponse(user.getId(),user.getEmail(), user.getName(), user.getAccountType());
 
     }
 
 
 // LOGIN function for users
-
-public LoginResponse login(String email, String password){
-    try {
-        users user = userRepo.findByEmail(email);
-        
+ 
+public LoginResponse login(LoginRequest request){
+     try{ 
+        users user = userRepo.findByEmail(request.getEmail());
         if (user == null) {
-            throw new IllegalStateException("User not found");
+            throw new IllegalArgumentException("User not found with email: " + request.getEmail());
         }
-        final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        if (!passwordEncoder.matches(password, user.getPassword())) {
+           
+        
+       
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new IllegalArgumentException("Invalid password");
         }
 
-        if (!user.isEnabled()) {
-            throw new IllegalStateException("User account is not enabled");
-        }
+       /*  if (!user.isEnabled()) {
+            throw new IllegalArgumentException("User account is not enabled");
+        }*/
        
         //if user exist create JWT token
         String token = jwtService.generateToken(user);
@@ -181,15 +207,23 @@ public LoginResponse login(String email, String password){
             if (student != null) {
                 LoginResponse.studentInfo studentInfo = new LoginResponse.studentInfo();
                 studentInfo.setStudentLevel(student.getStudentLevel().toString());
-                studentInfo.setYearMiddleSchool(student.getYearMiddleSchool().toString());
-                studentInfo.setYearHighSchool(student.getYearHighSchool().toString());
-                if (student.getStream() != null) {
-                    studentInfo.setStream(student.getStream().getNamestream());
+                if (student.getStreams().getYear() != null) {
+                   
+                        studentInfo.setYear(student.getStreams().getYear().getYear().getValue());
+                    
+                }
+                if (student.getStreams() != null && student.getStreams().getStreamType() != null) {
+                    studentInfo.setStream(student.getStreams().getStreamType().getNamestream());
+
+                    studentInfo.setIsTechMath(student.getStreams().getStreamType().getNamestream().equalsIgnoreCase("tech-math"));
                 }
 
                 if (student.getSubstream() != null) {
                     studentInfo.setSubstream(student.getSubstream().getNameSubstream());
+                }else {
+                    studentInfo.setSubstream(null);
                 }
+                
                 response.setStudent(studentInfo);
                 response.setRedirectUrl("/student/dashboard");
             }
@@ -197,10 +231,12 @@ public LoginResponse login(String email, String password){
             teachers teacher = teacherRepo.findByUserTId(user.getId());
             if (teacher != null) {
                 LoginResponse.teacherInfo teacherInfo = new LoginResponse.teacherInfo(
-                    teacher.getSubject().getNameSubject()
+                    teacher.getSubject().getName()
                 );
                 response.setTeacher(teacherInfo);
                 response.setRedirectUrl("/teacher/dashboard");
+            }else{
+                response.setRedirectUrl("/admin/dashboard");
             }
         }
         return response;
@@ -211,6 +247,10 @@ public LoginResponse login(String email, String password){
     }
 }
 }
+
+
+
+
        
 
 

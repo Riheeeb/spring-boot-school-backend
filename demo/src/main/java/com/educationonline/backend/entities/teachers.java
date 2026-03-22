@@ -3,6 +3,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 @Entity
 @Table(name = "teachers")
@@ -16,12 +20,7 @@ public class teachers {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name ="id", nullable = false)
     private Long id;
-    @Column(name ="name", nullable = false, length = 100 )
-    private String name;
-    @Column(name ="email", nullable = false, length = 100, unique = true )
-    private String email;
-    @Column(name ="password", nullable = false, length = 255 )
-    private String password;
+   
 
     //MANY teachers one subject
     @ManyToOne(optional = false)
@@ -29,7 +28,11 @@ public class teachers {
     private subjects subject;
 
     @OneToOne
-    @JoinColumn(name = "id_user" , nullable = false)
+    @MapsId
+    @JoinColumn(name = "id_user" )
     private users userT; // this is ownership side
+
+    @OneToMany(mappedBy = "teacher")
+    private List<Courses> courses = new ArrayList<> ();
 
 }

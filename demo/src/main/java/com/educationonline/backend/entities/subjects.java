@@ -18,15 +18,20 @@ public class subjects {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name ="id", nullable = false)
     private Long id;
-    @Column( nullable = false, length = 100 , unique = true )
-    private String namesubject;
+    @Column( nullable = false, length = 150 , unique = true )
+    private String name;
+
+    public subjects(String name) {
+    
+        this.name = name;
+    }
 
     @OneToMany(mappedBy = "subject")
     private List<teachers> teachers = new ArrayList<> ();
 
-    public String getNameSubject() {
-        return namesubject;
-    }
-    
+    @OneToMany(mappedBy = "subject")
+    private List<Courses> courses = new ArrayList<> ();
+
+   
 
 }

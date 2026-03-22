@@ -36,7 +36,7 @@ public class SubjectService {
 
         //MAP entities to DTOs
         return allsubjects.stream().map(sub -> 
-             new Subjects(sub.getId(), sub.getNameSubject()))
+             new Subjects(sub.getId(), sub.getName()))
              .collect(Collectors.toList());
            
         

@@ -1,9 +1,17 @@
 package com.educationonline.backend.dtos;
 
 
+import com.educationonline.backend.entities.StudentLevel;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 
 public class StudentRegisterRequest {
 
@@ -19,29 +27,33 @@ public class StudentRegisterRequest {
     private String password;
     @NotBlank(message = "Confirm Password is required")
     private String confirmPassword;
-    @NotBlank(message = "Account type is required")
-    private String accountType;
+
+
     
-    @NotBlank(message = "Student level is required")
-    private String studentLevel;
-    @NotBlank(message = "Student year is required")
-    private String studentYear;
-    private Long streamId;
+    private StudentLevel studentLevel;
+   
+    
+   
+    @NotNull(message = "Year is required")
+    private Long yearId;
+
+    @NotNull(message = "Stream type is required")
+    private Long streamTypeId;
+
+    
     private Long substreamId;
 
     public StudentRegisterRequest() {
     }
-    public StudentRegisterRequest(String name, String email, String password, String confirmPassword,
-            String accountType,String studentLevel ,String studentYear, Long streamId, Long substreamId) {
+    public StudentRegisterRequest(String name, String email, String password, String confirmPassword,StudentLevel studentLevel , Long yearId, Long streamTypeId, Long substreamId) {
         this.name = name;
         this.email = email;
         this.password = password;
         this.confirmPassword = confirmPassword;
-        this.accountType = accountType;
-        
         this.studentLevel = studentLevel;
-        this.studentYear = studentYear;
-        this.streamId = streamId;
+       
+        this.yearId = yearId;
+        this.streamTypeId = streamTypeId;
         this.substreamId = substreamId;
     }
     public String getName() {
@@ -68,29 +80,21 @@ public class StudentRegisterRequest {
     public void setConfirmPassword(String confirmPassword) {
         this.confirmPassword = confirmPassword;
     }
-    public String getAccountType() {
-        return accountType;
+    
+   
+
+    public Long getYearId() {
+        return yearId;
     }
-    public void setAccountType(String accountType) {
-        this.accountType = accountType;
+    public void setYearId(Long yearId) {
+        this.yearId = yearId;
     }
-    public String getStudentYear() {
-        return studentYear;
+   
+    public Long getStreamTypeId() {
+        return streamTypeId;
     }
-    public void setStudentYear(String studentYear) {
-        this.studentYear = studentYear;
-    }
-    public String getStudentLevel() {
-        return studentLevel;
-    }
-    public void setStudentLevel(String studentLevel) {
-        this.studentLevel = studentLevel;
-    }
-    public Long getStreamId() {
-        return streamId;
-    }
-    public void setStreamId(Long streamId) {
-        this.streamId = streamId;
+    public void setStreamTypeId(Long streamTypeId) {
+        this.streamTypeId = streamTypeId;
     }
     public Long getSubstreamId() {
         return substreamId;

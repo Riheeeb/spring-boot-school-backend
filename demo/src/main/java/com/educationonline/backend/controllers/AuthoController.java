@@ -8,7 +8,6 @@ import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 
 
 
@@ -17,7 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:5173")
 public class AuthoController {
 
     // relate services with controller
@@ -36,8 +35,7 @@ public class AuthoController {
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
         
         try {
-            LoginResponse response = authoService.login(
-                request.getEmail(), request.getPassword() );
+            LoginResponse response = authoService.login(request); 
             return ResponseEntity.ok(response);
                 
         } catch ( IllegalStateException e) {
@@ -66,50 +64,17 @@ public class AuthoController {
     }
 
     @PostMapping("/register/student")
-    public ResponseEntity<?> registernewstudent(@Valid @RequestBody StudentRegisterRequest studentrqt) {
-        try {
-
-            // check if passwords are matching
-            if (!studentrqt.getPassword().equals(studentrqt.getConfirmPassword())) {
-                throw new IllegalStateException("Passwords don't match");
-            }
-
-
-            authoService.addNewStudent(studentrqt);
-            return ResponseEntity.ok(
-                new SuccessResponse<Void>(true, "Student registered successfully", null)
-            );
-
-          
-
-           
-
-            
-        } catch (IllegalStateException e) {
-
-            return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", e.getMessage()));
-        }
+    public ResponseEntity<AuthResponse> registernewstudent(@Valid @RequestBody StudentRegisterRequest studentrqt) {
+       AuthResponse response = authoService.addNewStudent(studentrqt);
+       return ResponseEntity.ok(response);
 
         
     }
 
     @PostMapping("/register/teacher")
-     public ResponseEntity<?> registernewteacher(@Valid @RequestBody TeacherRegisterRequest teacher) {
-        try {
-           if (!teacher.getPassword().equals(teacher.getConfirmPassword())) {
-                throw new IllegalStateException("Passwords don't match");
-            }
-            // call service method to add new teacher
-            authoService.addNewTeacher(teacher);
-             
-            return ResponseEntity.ok(
-                new SuccessResponse<Void>(true, "Teacher registered successfully", null)
-            );
-
-        } catch (IllegalStateException e) {
-          
-            return ResponseEntity.badRequest().body(createErrorResponse("Bad Request", e.getMessage()));
-        }
+     public ResponseEntity<AuthResponse> registernewteacher(@Valid @RequestBody TeacherRegisterRequest teacher) {
+       AuthResponse response = authoService.addNewTeacher(teacher);
+       return ResponseEntity.ok(response);
     }
 
     @GetMapping("/test")

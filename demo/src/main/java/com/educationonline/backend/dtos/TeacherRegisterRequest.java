@@ -1,36 +1,37 @@
 package com.educationonline.backend.dtos;
 
-import io.micrometer.common.lang.NonNull;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotNull;
 
 public class TeacherRegisterRequest {
 
     @NotBlank(message = "Name is required")
-     private String name;
-     @Email(message = "Invalid email format")
+    private String name;
+    
+    @NotBlank(message = "Email is required")
+    @Email(message = "Invalid email format")
     private String email;
     @NotBlank(message = "Password is required")
     @Size(min = 6, message = "Password must be at least 6 characters long")
     private String password;
     @NotBlank(message = "Confirm Password is required")
     private String confirmPassword;
-    @NonNull
-    private String accountType;
-    @NonNull
-    private Long teacherSubjectId;
+   
+    @NotNull
+    private String teacherSubjectId;
 
     public TeacherRegisterRequest() {
     }
 
     public TeacherRegisterRequest(String name, String email, String password, String confirmPassword,
-            String accountType, Long teacherSubjectId) {
+             String teacherSubjectId) {
         this.name = name;
         this.email = email;
         this.password = password;
         this.confirmPassword = confirmPassword;
-        this.accountType = accountType;
+       
         this.teacherSubjectId = teacherSubjectId;
     }
 
@@ -66,19 +67,13 @@ public class TeacherRegisterRequest {
         this.confirmPassword = confirmPassword;
     }
 
-    public String getAccountType() {
-        return accountType;
-    }
+  
 
-    public void setAccountType(String accountType) {
-        this.accountType = accountType;
-    }
-
-    public Long getTeacherSubjectId() {
+    public String getTeacherSubjectId() {
         return teacherSubjectId;
     }
 
-    public void setTeacherSubjectId(Long teacherSubjectId) {
+    public void setTeacherSubjectId(String teacherSubjectId) {
         this.teacherSubjectId = teacherSubjectId;
     }
 

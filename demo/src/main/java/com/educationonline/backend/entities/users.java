@@ -5,6 +5,9 @@ import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 @Entity
 @Table(name = "users")
 @Getter
@@ -15,33 +18,42 @@ public class users {
   
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name ="id", nullable = false)
+   // @Column(name ="id", nullable = false)
     private Long id;
-    @Column(name ="name", nullable = false, length = 100 )
+
+    @NotBlank
+    @Size(max = 100)
+    @Column( nullable = false, length = 150 , unique = true )
     private String name;
-    @Column(name ="email", nullable = false, length = 100, unique = true )
+
+    @NotBlank
+    @Email
+    @Column(nullable = false, unique = true, length = 150)
     private String email;
-    @Column(name ="password", nullable = false, length = 255 )
+
+    @NotBlank
+    @Column(nullable = false)
     private String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(name ="accountType", nullable = false, length = 50 )
+    @Column( nullable = false, length = 50 )
     private AccountType accountType;
 
     @Column(name ="isEnabled", nullable = false )
     private boolean enabled = false;
 
+    /*maybe it will be in separate class 
     public enum AccountType {
         STUDENT,
         TEACHER,
         ADMIN
-        }
+    }*/
 
         // mappedBy means that teacher have FK of IDUSER
-    @OneToOne(mappedBy="userT")
+    @OneToOne(mappedBy="userT" , cascade = CascadeType.ALL)
     private teachers teacher;
 
-    @OneToOne(mappedBy = "userS")
+    @OneToOne(mappedBy = "userS" , cascade = CascadeType.ALL)
     private students student;
 
     public boolean isEnabled() {

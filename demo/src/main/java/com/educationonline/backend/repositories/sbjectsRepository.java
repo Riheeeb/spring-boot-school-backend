@@ -12,7 +12,7 @@ import com.educationonline.backend.entities.subjects;
 @Repository
 public interface sbjectsRepository extends JpaRepository<subjects, Long> {
 
-    Optional<subjects> findByNamesubject(String namesubject);
+    Optional<subjects> findByName(String namesubject);
 
     Optional<subjects> findById(Long id);
 

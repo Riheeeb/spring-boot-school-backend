@@ -26,13 +26,19 @@ public class substream {
      @Column(name = "name_sub_stream",nullable = false , length = 45 )
      private String namesubstream;
 
-     //join FK from stream table(MANY TO MANY RELATION)
-     @ManyToOne(optional = false)
-       @JoinColumn(name = "id_stream", nullable = false)
-     private stream stream;
+     public substream( String namesubstream) {
+        
+        this.namesubstream = namesubstream;
+     }
 
+     //join FK from stream table(MANY TO MANY RELATION)
+    
      @OneToMany(mappedBy = "substream")
      private List<students> students = new ArrayList<> ();
+
+     @ManyToOne(optional = false)
+     @JoinColumn(name = "stream_id", nullable = false)
+     private Streams streams;
 
      public String getNameSubstream() {
         return namesubstream;
